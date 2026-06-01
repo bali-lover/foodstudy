@@ -1,0 +1,935 @@
+/* ========== 기본 리셋 & 변수 ========== */
+:root {
+    --green: #8BC540;
+    --green-light: #f1f8e4;
+    --green-dark: #4a6b1f;
+    --teal: #2A8C8C;
+    --teal-light: #e6f2f2;
+    --navy: #1B3A6B;
+    --bg: #f7f8fa;
+    --bg-card: #ffffff;
+    --bg-input: #f3f4f6;
+    --border: #e5e7eb;
+    --text: #1a1a1a;
+    --text-mid: #374151;
+    --text-dim: #6b7280;
+    --text-bright: #ffffff;
+    --danger: #e53e3e;
+    --danger-light: #fff5f5;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(27,58,107,0.07);
+    --shadow-lg: 0 8px 30px rgba(27,58,107,0.10);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ========== 상단 3색 바 ========== */
+.top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    display: flex;
+    z-index: 999;
+}
+.top-bar > div:nth-child(1) { flex: 5; background: var(--green); }
+.top-bar > div:nth-child(2) { flex: 2; background: var(--teal); }
+.top-bar > div:nth-child(3) { flex: 3; background: var(--navy); }
+
+/* ========== 헤더 ========== */
+.header {
+    text-align: center;
+    padding: 40px 16px 20px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+}
+.header h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+}
+.header h1 .accent { color: var(--green); }
+.header p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    letter-spacing: -0.01em;
+}
+
+/* ========== 탭 네비게이션 ========== */
+.tab-nav {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    position: sticky;
+    top: 5px;
+    background: var(--bg);
+    z-index: 100;
+}
+.tab-btn {
+    padding: 9px 22px;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    background: var(--bg-card);
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: -0.01em;
+}
+.tab-btn:hover {
+    border-color: var(--teal);
+    color: var(--teal);
+}
+.tab-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--text-bright);
+}
+
+/* ========== 탭 콘텐츠 ========== */
+.tab-content { display: none; padding: 16px; max-width: 680px; margin: 0 auto; }
+.tab-content.active { display: block; }
+
+/* ========== 검색 모드 ========== */
+.search-box {
+    position: relative;
+    margin-bottom: 16px;
+}
+.search-box input {
+    width: 100%;
+    padding: 13px 18px 13px 46px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+.search-box input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(42,140,140,0.1);
+}
+.search-box input::placeholder { color: var(--text-dim); }
+.search-box .search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.1rem;
+}
+
+/* 자동완성 드롭다운 */
+.autocomplete-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 200;
+    display: none;
+    box-shadow: var(--shadow-lg);
+}
+.autocomplete-list.show { display: block; }
+.autocomplete-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.15s;
+    border-bottom: 1px solid var(--bg-input);
+}
+.autocomplete-item:last-child { border-bottom: none; }
+.autocomplete-item:hover { background: var(--green-light); }
+.autocomplete-item .name { color: var(--text); font-weight: 500; }
+.autocomplete-item .category {
+    font-size: 0.75rem;
+    color: var(--teal);
+    background: var(--teal-light);
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+/* 선택된 재료 태그 */
+.selected-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    min-height: 36px;
+}
+.tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--green-light);
+    color: var(--green-dark);
+    border: 1px solid rgba(139,197,64,0.3);
+    border-radius: 50px;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+.tag .remove {
+    cursor: pointer;
+    font-size: 1.1rem;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+    color: var(--green-dark);
+}
+.tag .remove:hover { opacity: 1; }
+
+/* 분석 버튼 */
+.analyze-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--navy);
+    color: var(--text-bright);
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    margin-bottom: 20px;
+    letter-spacing: -0.01em;
+}
+.analyze-btn:hover {
+    background: #244d8a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(27,58,107,0.2);
+}
+.analyze-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* 결과 카드 */
+.result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+}
+.result-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.02em;
+}
+
+/* 궁합 리스트 */
+.pairing-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: background 0.15s;
+}
+.pairing-item:hover { background: var(--green-light); }
+.pairing-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.pairing-rank {
+    font-size: 1.15rem;
+    font-weight: 700;
+    min-width: 28px;
+    text-align: center;
+}
+.pairing-rank.gold { color: #d97706; }
+.pairing-rank.silver { color: #6b7280; }
+.pairing-rank.bronze { color: #92400e; }
+.pairing-name {
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+}
+.pairing-category {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+}
+.pairing-score {
+    text-align: right;
+}
+.score-bar {
+    width: 80px;
+    height: 5px;
+    background: var(--bg-input);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+.score-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease;
+}
+.score-fill.high { background: var(--green); }
+.score-fill.mid { background: var(--teal); }
+.score-fill.low { background: var(--navy); }
+.score-text {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-weight: 500;
+}
+
+/* 분자 프로필 */
+.flavor-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+.flavor-tag {
+    padding: 4px 12px;
+    background: var(--teal-light);
+    color: var(--teal);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* ========== 맛 분석 모드 ========== */
+.analyze-meta {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+.meta-badge {
+    padding: 3px 12px;
+    background: var(--teal-light);
+    color: var(--teal);
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.analyze-group {
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+}
+.mol-group-samples {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+    font-style: italic;
+}
+
+/* ========== 퀴즈 모드 ========== */
+.quiz-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    gap: 12px;
+}
+.quiz-home-btn {
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+.quiz-home-btn:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: var(--danger-light);
+}
+.quiz-score {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+.quiz-progress {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    font-weight: 500;
+}
+
+/* ── 학습 카드 (STEP 1) ── */
+.quiz-study-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+}
+.quiz-study-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+.quiz-study-header .quiz-ingredient {
+    font-size: 2.5rem;
+    margin-bottom: 0;
+}
+.quiz-ingredient-name {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+}
+.quiz-mol-count {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+}
+
+.quiz-profile-section {
+    margin-bottom: 18px;
+}
+.quiz-section-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+}
+
+/* 향미 프로필 태그 */
+.quiz-flavor-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.quiz-ftag {
+    padding: 4px 12px;
+    background: var(--green-light);
+    color: var(--green-dark);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* 분자 그룹 막대 */
+.quiz-mol-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.quiz-mol-group {
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+.mol-group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+.mol-group-name {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--navy);
+}
+.mol-group-count {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-weight: 500;
+}
+.mol-group-bar {
+    height: 6px;
+    background: var(--bg-input);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 5px;
+}
+.mol-group-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    border-radius: 3px;
+    transition: width 0.6s ease;
+}
+.mol-group-desc {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+}
+
+/* ── 질문 카드 ── */
+.quiz-question-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--green);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    margin-bottom: 14px;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+.quiz-question-text {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.quiz-option {
+    padding: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    letter-spacing: -0.01em;
+}
+.quiz-option:hover {
+    border-color: var(--teal);
+    background: var(--teal-light);
+}
+.quiz-option.correct {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green-dark);
+}
+.quiz-option.wrong {
+    border-color: var(--danger);
+    background: var(--danger-light);
+    color: var(--danger);
+}
+.quiz-option:disabled {
+    cursor: not-allowed;
+}
+
+.quiz-explanation {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--teal);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 14px;
+    display: none;
+}
+.quiz-explanation.show { display: block; }
+.quiz-explanation p {
+    color: var(--text-mid);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.quiz-next-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--teal);
+    color: var(--text-bright);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    transition: transform 0.2s, background 0.2s;
+}
+.quiz-next-btn.show { display: block; }
+.quiz-next-btn:hover {
+    background: #237a7a;
+    transform: translateY(-1px);
+}
+
+/* 퀴즈 시작 화면 */
+.quiz-start {
+    text-align: center;
+    padding: 32px 20px;
+}
+.quiz-start h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+}
+.quiz-start p {
+    color: var(--text-dim);
+    margin-bottom: 24px;
+    font-size: 0.92rem;
+}
+.quiz-mode-select {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 380px;
+    margin: 0 auto;
+}
+.quiz-mode-btn {
+    padding: 16px 20px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+}
+.quiz-mode-btn:hover {
+    border-color: var(--green);
+    background: var(--green-light);
+}
+.quiz-mode-btn .mode-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+}
+.quiz-mode-btn .mode-desc {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+}
+
+/* 퀴즈 결과 화면 */
+.quiz-result {
+    text-align: center;
+    padding: 40px 20px;
+    display: none;
+}
+.quiz-result.show { display: block; }
+.quiz-result-emoji { font-size: 4rem; margin-bottom: 12px; }
+.quiz-result-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+}
+.quiz-result-score {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--green);
+    margin-bottom: 24px;
+}
+.quiz-restart-btn {
+    padding: 13px 40px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--navy);
+    color: var(--text-bright);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.quiz-restart-btn:hover { background: #244d8a; }
+
+/* ========== 로딩 ========== */
+.loading {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-dim);
+}
+.loading .spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--green);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ========== 가공식품 퀴즈 ========== */
+
+/* 제품 카드 */
+.fq-product-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--teal);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+}
+.fq-product-image {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-input);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.fq-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.fq-no-image {
+    font-size: 2.5rem;
+}
+.fq-product-name {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+}
+.fq-product-meta {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+}
+
+/* 성분 맞추기 옵션 (체크박스 스타일) */
+.fq-options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.fq-option-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 14px 10px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+}
+.fq-option-chip:hover {
+    border-color: var(--teal);
+    background: var(--teal-light);
+}
+.fq-option-chip.selected {
+    border-color: var(--navy);
+    background: #e8edf5;
+    box-shadow: inset 0 0 0 2px var(--navy);
+}
+.fq-option-chip.correct {
+    border-color: var(--green);
+    background: var(--green-light);
+}
+.fq-option-chip.wrong {
+    border-color: var(--danger);
+    background: var(--danger-light);
+}
+.fq-option-chip:disabled {
+    cursor: not-allowed;
+}
+.fq-option-ingredient {
+    border-color: var(--green);
+    border-style: dashed;
+}
+.fq-option-ingredient:hover {
+    border-color: var(--green-dark);
+    background: var(--green-light);
+}
+.fq-chip-icon {
+    font-size: 1.1rem;
+    margin-bottom: 2px;
+}
+.fq-chip-name {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text);
+}
+.fq-chip-desc {
+    font-size: 0.72rem;
+    color: var(--text-light);
+    line-height: 1.3;
+}
+.fq-chip-code {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+}
+
+/* 제출 버튼 */
+.fq-submit-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--navy);
+    color: var(--text-bright);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    margin-bottom: 14px;
+}
+.fq-submit-btn:hover {
+    background: #244d8a;
+    transform: translateY(-1px);
+}
+
+/* 제품 맞추기: 힌트 섹션 */
+.fq-hint-section {
+    margin: 12px 0 4px;
+}
+.fq-hint-section-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-light);
+    margin-bottom: 6px;
+    text-align: left;
+}
+
+/* 제품 맞추기: 힌트 칩 */
+.fq-hints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 8px;
+    justify-content: center;
+}
+.fq-hint-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+.fq-ingredient-chip {
+    border-color: var(--green);
+    background: var(--green-light);
+}
+.fq-hint-icon {
+    font-size: 1.3rem;
+}
+.fq-hint-name {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text);
+}
+.fq-hint-role {
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+/* 역할 맞추기: 타겟 카드 */
+.fq-role-target {
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+}
+.fq-role-name {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--navy);
+}
+.fq-role-code {
+    font-size: 0.82rem;
+    color: var(--teal);
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+.fq-role-desc {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+}
+.fq-role-option {
+    text-align: left;
+}
+
+/* ========== 접근성 ========== */
+.tab-btn:focus-visible,
+.quiz-option:focus-visible,
+.fq-option-chip:focus-visible,
+.quiz-mode-btn:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+}
+
+/* ========== 반응형 ========== */
+@media (max-width: 768px) {
+    .tab-btn { padding: 10px 18px; font-size: 0.88rem; min-height: 44px; }
+    .quiz-home-btn { width: 40px; height: 40px; font-size: 1.1rem; }
+    .quiz-option { min-height: 48px; padding: 12px 16px; }
+    .fq-option-chip { padding: 14px 12px; }
+    .quiz-mode-btn { padding: 18px 16px; }
+    .fq-options-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 500px) {
+    .header h1 { font-size: 1.4rem; }
+    .tab-btn { padding: 8px 14px; font-size: 0.82rem; min-height: 44px; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .score-bar { width: 60px; }
+    .fq-options-grid { grid-template-columns: 1fr; }
+    .fq-product-card { flex-direction: column; text-align: center; }
+    .quiz-home-btn { width: 36px; height: 36px; }
+    .fq-hint-chip { padding: 6px 10px; }
+}

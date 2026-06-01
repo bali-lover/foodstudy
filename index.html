@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 맛 연구소 — Flavor Lab</title>
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 상단 3색 바 -->
+<div class="top-bar"><div></div><div></div><div></div></div>
+
+<!-- 로딩 화면 -->
+<div id="loading" class="loading">
+    <div class="spinner"></div>
+    <p>935개 재료의 향미 분자 데이터를 불러오는 중...</p>
+</div>
+
+<!-- 메인 앱 -->
+<div id="app" style="display:none;">
+
+    <!-- 헤더 -->
+    <div class="header">
+        <h1>🧪 <span class="accent">맛</span> 연구소</h1>
+        <p>935개 재료 · 25,595개 향미 분자 기반 과학적 맛 분석</p>
+    </div>
+
+    <!-- 탭 네비게이션 -->
+    <nav class="tab-nav">
+        <button class="tab-btn active" data-tab="foodquiz">🍜 가공식품 퀴즈</button>
+        <button class="tab-btn" data-tab="analyze">🧬 맛 분석</button>
+    </nav>
+
+    <!-- ═══ 맛 분석 모드 ═══ -->
+    <div id="tab-analyze" class="tab-content">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="analyzeInput" placeholder="재료를 검색하세요 (예: garlic, tomato, 새우)">
+            <div id="analyzeAutocomplete" class="autocomplete-list"></div>
+        </div>
+
+        <div id="analyzeResults"></div>
+    </div>
+
+    <!-- ═══ 가공식품 퀴즈 ═══ -->
+    <div id="tab-foodquiz" class="tab-content active">
+
+        <!-- 시작 화면 -->
+        <div id="fqStart" class="quiz-start">
+            <h2>🍜 가공식품 퀴즈</h2>
+            <p>우리가 매일 먹는 음식 속 숨은 첨가물을 맞춰보세요!</p>
+            <div class="quiz-mode-select">
+                <button class="quiz-mode-btn" onclick="FoodQuiz.start('pick')">
+                    <div class="mode-title">🧪 성분 맞추기</div>
+                    <div class="mode-desc">이 제품에 들어간 첨가물을 모두 골라보세요</div>
+                </button>
+                <button class="quiz-mode-btn" onclick="FoodQuiz.start('product')">
+                    <div class="mode-title">🏭 제품 맞추기</div>
+                    <div class="mode-desc">이 첨가물 조합은 어떤 제품일까요?</div>
+                </button>
+                <button class="quiz-mode-btn" onclick="FoodQuiz.start('role')">
+                    <div class="mode-title">📚 역할 맞추기</div>
+                    <div class="mode-desc">이 첨가물은 어떤 역할을 할까요?</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 플레이 화면 -->
+        <div id="fqPlay" style="display:none;" class="quiz-container">
+            <div class="quiz-header">
+                <button class="quiz-home-btn" onclick="FoodQuiz.restart()" title="홈으로">✕</button>
+                <span id="fqScore" class="quiz-score">0점</span>
+                <span id="fqProgress" class="quiz-progress">1 / 10</span>
+            </div>
+
+            <!-- 제품 카드 -->
+            <div id="fqProductCard" class="fq-product-card">
+                <div id="fqProductImage" class="fq-product-image"></div>
+                <div class="fq-product-info">
+                    <div id="fqProductName" class="fq-product-name"></div>
+                    <div id="fqProductMeta" class="fq-product-meta"></div>
+                </div>
+            </div>
+
+            <!-- 질문 -->
+            <div class="quiz-question-card">
+                <div id="fqQuestionText" class="quiz-question-text"></div>
+            </div>
+
+            <!-- 선택지 -->
+            <div id="fqOptions" class="fq-options"></div>
+
+            <!-- 제출 버튼 (성분 맞추기용) -->
+            <button id="fqSubmitBtn" class="fq-submit-btn" style="display:none;" onclick="FoodQuiz.submitPick()">
+                정답 제출하기 ✓
+            </button>
+
+            <!-- 해설 -->
+            <div id="fqExplanation" class="quiz-explanation">
+                <p id="fqExplanationText"></p>
+            </div>
+
+            <button id="fqNextBtn" class="quiz-next-btn" onclick="FoodQuiz.next()">
+                다음 문제 →
+            </button>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="fqResult" class="quiz-result">
+            <div id="fqResultEmoji" class="quiz-result-emoji">🏆</div>
+            <div id="fqResultTitle" class="quiz-result-title"></div>
+            <div id="fqResultScore" class="quiz-result-score"></div>
+            <button class="quiz-restart-btn" onclick="FoodQuiz.restart()">다시 도전하기</button>
+        </div>
+    </div>
+
+    <!-- ═══ 퀴즈 모드 ═══ -->
+    <div id="tab-quiz" class="tab-content">
+
+        <!-- 퀴즈 시작 화면 -->
+        <div id="quizStart" class="quiz-start">
+            <h2>🎮 맛 퀴즈</h2>
+            <p>향미 분자를 분석하고, 비슷한 재료를 추론하세요!</p>
+            <div class="quiz-mode-select">
+                <button class="quiz-mode-btn" onclick="Quiz.start('pairing')">
+                    <div class="mode-title">🔬 향미 유사도 퀴즈</div>
+                    <div class="mode-desc">향미 분자 프로필을 분석한 뒤, 가장 비슷한 향미의 재료를 추론하세요</div>
+                </button>
+                <button class="quiz-mode-btn" onclick="Quiz.start('profile')">
+                    <div class="mode-title">🧬 맛 프로필 퀴즈</div>
+                    <div class="mode-desc">분자 그룹을 보고 대표적인 맛/향을 맞추세요</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 퀴즈 플레이 화면 -->
+        <div id="quizPlay" style="display:none;" class="quiz-container">
+            <div class="quiz-header">
+                <button class="quiz-home-btn" onclick="Quiz.restart()" title="홈으로">✕</button>
+                <span id="quizScore" class="quiz-score">0점</span>
+                <span id="quizProgress" class="quiz-progress">1 / 10</span>
+            </div>
+
+            <!-- 향미 프로필 카드 -->
+            <div id="quizStudyCard" class="quiz-study-card">
+                <div class="quiz-study-header">
+                    <span id="quizEmoji" class="quiz-ingredient">🍎</span>
+                    <div>
+                        <div id="quizIngredientName" class="quiz-ingredient-name"></div>
+                        <div id="quizMolCount" class="quiz-mol-count"></div>
+                    </div>
+                </div>
+
+                <div class="quiz-profile-section">
+                    <div class="quiz-section-label">향미 프로필</div>
+                    <div id="quizFlavorTags" class="quiz-flavor-tags"></div>
+                </div>
+
+                <div class="quiz-profile-section">
+                    <div class="quiz-section-label">분자 구성 분석</div>
+                    <div id="quizMolGroups" class="quiz-mol-groups"></div>
+                </div>
+            </div>
+
+            <!-- 질문 & 선택지 (바로 아래) -->
+            <div class="quiz-question-card">
+                <div id="quizQuestionText" class="quiz-question-text"></div>
+            </div>
+
+            <div id="quizOptions" class="quiz-options"></div>
+
+            <div id="quizExplanation" class="quiz-explanation">
+                <p id="quizExplanationText"></p>
+            </div>
+
+            <button id="quizNextBtn" class="quiz-next-btn" onclick="Quiz.next()">
+                다음 문제 →
+            </button>
+        </div>
+
+        <!-- 퀴즈 결과 화면 -->
+        <div id="quizResult" class="quiz-result">
+            <div id="resultEmoji" class="quiz-result-emoji">🏆</div>
+            <div id="resultTitle" class="quiz-result-title"></div>
+            <div id="resultScore" class="quiz-result-score"></div>
+            <button class="quiz-restart-btn" onclick="Quiz.restart()">다시 도전하기</button>
+        </div>
+    </div>
+
+</div>
+
+<script src="data/flavordb_light.js"></script>
+<script src="data/korean_names.js"></script>
+<script src="data/food-quiz-data.js"></script>
+<script src="js/flavor-data.js"></script>
+<script src="js/food-quiz.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
